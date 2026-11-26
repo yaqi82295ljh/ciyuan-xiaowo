@@ -15,12 +15,7 @@ import org.example.ljh.ciyuan.vo.ImageDetailVO;
 import org.example.ljh.ciyuan.vo.ImageVO;
 import org.example.ljh.ciyuan.vo.LikeVO;
 import org.example.ljh.ciyuan.vo.UserVO;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -118,7 +113,7 @@ public class ImageDetailContr {
         }
         vo.setAuthorName(authorName);
 
-        //登录了才知道自己赞过/收藏过没有
+
         if (StpUtil.isLogin()) {
             Long userId = StpUtil.getLoginIdAsLong();
             vo.setLiked(likeService.isLiked(userId, imageId));
@@ -128,6 +123,20 @@ public class ImageDetailContr {
         return Result.success(vo);
     }
 
+    @DeleteMapping("/{id}")
+    public Result<Boolean> deleteById(@PathVariable("id") Long imageId){
+        if (!StpUtil.isLogin()) {
+            return Result.error("未登录用户不可操作");
+        }
+        Long myId = StpUtil.getLoginIdAsLong();
+        boolean isDelete = imageService.deleteImage(imageId,myId);
+
+        if (isDelete) {
+            return Result.success(true);
+        }
+        return Result.error("图片不存在或无权删除");
+    }
+    
     private static <T> Result<T> notFound() {
         return Result.error(404, "这张图片不存在");
     }

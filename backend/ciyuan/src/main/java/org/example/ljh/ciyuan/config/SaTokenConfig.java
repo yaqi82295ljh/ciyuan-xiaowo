@@ -15,8 +15,15 @@ public class SaTokenConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new SaInterceptor(handle -> {
 
+
+                    SaRouter.match("/img/**")
+                            .notMatch(SaHttpMethod.GET)
+                            .check(r -> StpUtil.checkLogin());
+
                     SaRouter.match("/**")
                             .notMatch(SaHttpMethod.OPTIONS)
+                            .notMatch("/img/**")
+                            .notMatch("/login", "/register", "/tag")
                             .check(r -> StpUtil.checkLogin());
 
                 }))
@@ -25,11 +32,8 @@ public class SaTokenConfig implements WebMvcConfigurer {
 
                         "/login",
                         "/register",
-                        "/img",
-                        "/img/**",
                         "/tag",
                         "/uploads/**",
-
                         "/error"
                 );
     }

@@ -13,6 +13,6 @@ public interface LikeService extends IService<Like> {
      */
     LikeVO toggle(Long userId, Long imageId);
 
-    /** 这个用户赞过这张图没有 */
+    /** 用户赞过这张图有没有 */
     boolean isLiked(Long userId, Long imageId);
 }

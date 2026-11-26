@@ -4,7 +4,6 @@ import lombok.Data;
 
 /**
  * 图片列表查询入参。
- * 字段默认值直接写在初始化里，前端不传就是默认值，效果等于原来 @RequestParam(defaultValue=...)。
  */
 @Data
 public class ImageQueryDTO {

@@ -23,7 +23,6 @@ public class RegisterContr {
         String username = dto.getUsername();
         String password = dto.getPassword();
 
-        //格式校验留在 controller，因为要给用户具体的提示文案
         if (username == null || !username.matches("^[A-Za-z0-9]{2,32}$")) {
             return Result.error("用户名只能用英文字母和数字，2~32 位");
         }
@@ -41,7 +40,6 @@ public class RegisterContr {
             nick = username;
         }
 
-        //查重、加密、入库在 service 里
         if (userService.usernameExists(username)) {
             return Result.error("这个用户名已经有人用了");
         }

@@ -48,7 +48,7 @@ public class LikeServiceImp extends ServiceImpl<LikeMapper, Like> implements Lik
             liked = true;
         }
 
-        //点赞数跟着变，减到 0 就不再往下减
+
         imageService.lambdaUpdate()
                 .eq(Image::getId, imageId)
                 .setSql(liked ? "like_count = like_count + 1"

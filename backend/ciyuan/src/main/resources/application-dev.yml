@@ -18,8 +18,11 @@ spring:
     username: root
     password: ${DB_PASSWORD:}
     hikari:
-      minimum-idle: 2
-      maximum-pool-size: 10
+      # 压测里并发涨到 30 时吞吐卡在 560 QPS 不动、P95 从 37ms 涨到 121ms，
+      # 连接池 10 是个可疑瓶颈（另有一半原因是压测端和服务端抢同一颗 CPU）。
+      # 4~8 核的开发机给 16 个连接足够把 CPU 喂满，再多只是互相等锁。
+      minimum-idle: 4
+      maximum-pool-size: 16
       connection-timeout: 30000
 
 mybatis-plus:

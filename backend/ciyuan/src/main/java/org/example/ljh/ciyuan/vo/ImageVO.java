@@ -6,7 +6,6 @@ import org.example.ljh.ciyuan.entity.Image;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** 返回给前端的图片信息（字段与前端用到的 JSON 键一一对应） */
 @Data
 public class ImageVO {
 
@@ -42,7 +41,6 @@ public class ImageVO {
 
     private LocalDateTime createdAt;
 
-    /** 标签不在 images 表里，是查出来拼上的 */
     private List<String> tags;
 
     public static ImageVO from(Image img) {

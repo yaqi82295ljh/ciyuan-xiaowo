@@ -26,7 +26,7 @@
 			<article class="dt">
 				<!-- 左：大图 -->
 				<section class="dt-stage">
-					<div class="dt-frame">
+					<div class="dt-frame" :style="frameStyle">
 						<img class="dt-img" :src="image.url || image.thumbUrl" :alt="image.title" @load="imgLoaded = true"/>
 						<div v-if="!imgLoaded && !imgError" class="dt-loading">加载中…</div>
 						<div v-if="imgError" class="dt-loading">图片加载失败</div>
@@ -98,6 +98,17 @@
 								<path d="M4.5 19.5h15"/>
 							</svg>
 							原图
+						</button>
+
+						<!-- 只有作者本人能看到删除入口 -->
+						<button v-if="isOwner" class="dt-btn dt-btn--danger" type="button"
+							:disabled="acting" @click="removeImage">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+								stroke-linecap="round" stroke-linejoin="round">
+								<path d="M4 7h16M10 4h4M6.5 7l.9 12.1h9.2L17.5 7"/>
+								<path d="M10 11v5M14 11v5"/>
+							</svg>
+							删除
 						</button>
 					</div>
 
@@ -182,6 +193,22 @@
 
 		<!-- 空态不占位：.dt-toast 自带白底+边框+圆角，没有文字时会露成一个小白胶囊 -->
 		<div v-if="toastText" class="dt-toast"><span>{{ toastText }}</span></div>
+
+		<!-- 删除确认：用站点自己的弹窗，不用浏览器自带的 confirm -->
+		<div v-if="confirmOpen" class="dt-modal" @click.self="confirmOpen = false">
+			<div class="dt-modal-box" role="dialog" aria-modal="true" aria-labelledby="dt-modal-title">
+				<h3 id="dt-modal-title" class="dt-modal-title">删除这张图片？</h3>
+				<p class="dt-modal-text">
+					《{{ image.title || '未命名' }}》删除后不可恢复，服务器上的原图和缩略图也会一起清掉。
+				</p>
+				<div class="dt-modal-acts">
+					<button class="dt-btn" type="button" :disabled="acting" @click="confirmOpen = false">再想想</button>
+					<button class="dt-btn dt-btn--danger-solid" type="button" :disabled="acting" @click="doDelete">
+						{{ acting ? '删除中…' : '确定删除' }}
+					</button>
+				</div>
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -190,9 +217,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, ApiError } from '@/utils/api';
 import { catName, fmtTime } from '@/utils/format';
+import { useAuthStore } from '@/stores/auth';
 
 const route = useRoute();
 const router = useRouter();
+const auth = useAuthStore();
 const imageId = computed(() => Number(route.params.id));
 
 const detail = ref(null);
@@ -205,10 +234,23 @@ const comments = ref([]);
 const commentText = ref('');
 const commentCount = ref(0);
 const acting = ref(false);
+const confirmOpen = ref(false);
 const toastText = ref('');
 let toastTimer = null;
 
 const image = computed(() => detail.value?.image || {});
+
+/**
+ * 大图还没下载完时，先按接口给的宽高比把位置占住。
+ * 否则图片一加载完就把下面的评论区整个顶下去，CLS 会很难看（实测 0.08，接近需改进线）。
+ * 宽高缺失（上传时没传 size）就返回 null，退回原来的自动高度。
+ */
+const frameStyle = computed(() => {
+	const w = Number(image.value.width) || 0;
+	const h = Number(image.value.height) || 0;
+	if (w <= 0 || h <= 0) return null;
+	return { aspectRatio: w + ' / ' + h };
+});
 const authorName = computed(() =>
 	(detail.value?.author && (detail.value.author.nickname || detail.value.author.username)) ||
 	'用户' + (image.value.userId || '?')
@@ -235,6 +277,14 @@ const nextId = computed(() => {
 
 const liked = computed(() => !!detail.value?.liked);
 const faved = computed(() => !!detail.value?.faved);
+
+/** 是不是当前登录用户上传的这张图 —— 决定删不删按钮给他看 */
+const isOwner = computed(() => {
+	const uid = auth.user && auth.user.id;
+	const owner = image.value.userId;
+	if (uid == null || owner == null) return false;
+	return String(uid) === String(owner);
+});
 
 function toast(msg) {
 	toastText.value = msg;
@@ -344,8 +394,42 @@ async function download() {
 	}
 }
 
+// 点「删除」：先弹自己的确认框（浏览器原生 confirm 太丑，也不符合站点风格）
+function removeImage() {
+	if (acting.value) return;
+	confirmOpen.value = true;
+}
+
+// 确认之后才真正删
+async function doDelete() {
+	if (acting.value) return;
+	acting.value = true;
+	try {
+		const ok = await api.del('/img/' + imageId.value);
+		// 后端删不掉时现在也回 success(false)，这里得自己看一眼再决定
+		if (ok === false) {
+			confirmOpen.value = false;
+			toast('删除失败：这张图可能不是你上传的');
+			return;
+		}
+		confirmOpen.value = false;
+		toast('已删除');
+		setTimeout(() => router.replace('/'), 700);
+	} catch (err) {
+		confirmOpen.value = false;
+		notLoginTip(err);
+	} finally {
+		acting.value = false;
+	}
+}
+
 // ← → 翻页
 function onKeydown(e) {
+	// 弹窗开着的时候，键盘只响应 Esc，别让 ← → 把底下的页面翻走了
+	if (confirmOpen.value) {
+		if (e.key === 'Escape') confirmOpen.value = false;
+		return;
+	}
 	const t = e.target;
 	if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
 	if (e.key === 'ArrowLeft' && prevId.value) router.push('/image/' + prevId.value);

@@ -1,12 +1,17 @@
 package org.example.ljh.ciyuan.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
+import org.example.ljh.ciyuan.common.PageResult;
 import org.example.ljh.ciyuan.dto.ImageQueryDTO;
 import org.example.ljh.ciyuan.entity.Image;
 import org.example.ljh.ciyuan.mapper.ImageMapper;
 import org.example.ljh.ciyuan.service.ImageService;
 import org.example.ljh.ciyuan.service.TagService;
-import org.example.ljh.ciyuan.vo.ImageListVO;
+import org.example.ljh.ciyuan.utils.PageUtils;
+import org.example.ljh.ciyuan.utils.UploadUtils;
 import org.example.ljh.ciyuan.vo.ImageVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ImageServiceImpl extends ServiceImpl<ImageMapper, Image> implements ImageService {
@@ -26,17 +32,25 @@ public class ImageServiceImpl extends ServiceImpl<ImageMapper, Image> implements
         this.tagService = tagService;
     }
 
+    /**
+     * 图片列表：过滤、排序、分页全部交给数据库，只把当前页捞回内存。
+     *
+     * <p>改造前是 {@code list()} 全表加载 + 内存 removeIf/sort/subList，
+     * 2000 条数据时 QPS 从 551 掉到 10.6 —— 数据量越大越慢，是线性的。</p>
+     */
     @Override
-    public ImageListVO listImages(ImageQueryDTO query) {
+    public PageResult<ImageVO> listImages(ImageQueryDTO query) {
 
-        int page = query.getPage();
-        int size = query.getSize();
+        // 参数先归一化：page=0 / size=-1 这类值以前会把下标算成负数，直接 500
+        int pageNo = PageUtils.page(query.getPage());
+        int pageSize = PageUtils.size(query.getSize());
+
         String tags = query.getTags() == null ? "" : query.getTags();
         String keyword = query.getKeyword() == null ? "" : query.getKeyword();
         String ai = query.getAi() == null ? "all" : query.getAi();
         String sort = query.getSort() == null ? "new" : query.getSort();
 
-        //要筛选的标签名，去重
+        // 要筛选的标签名，去重
         List<String> wantTags = new ArrayList<>();
         for (String part : tags.split("[,，、\\s]+")) {
             String name = part.trim();
@@ -45,59 +59,77 @@ public class ImageServiceImpl extends ServiceImpl<ImageMapper, Image> implements
             }
         }
 
-        List<Image> list = list();
-
-        //图片id -> 标签名列表
-        Map<Long, List<String>> tagMap = new HashMap<>();
-        for (Map<String, Object> row : tagService.listImageTags()) {
-            Long imageId = ((Number) row.get("imageId")).longValue();
-            String name = (String) row.get("name");
-
-            if (!tagMap.containsKey(imageId)) {
-                tagMap.put(imageId, new ArrayList<>());
-            }
-            tagMap.get(imageId).add(name);
-        }
-
-        for (Image img : list) {
-            List<String> t = tagMap.get(img.getId());
-            img.setTags(t == null ? List.of() : t);
-        }
-
+        // 标签名 → 标签 id。名字是用户输入的，必须参数化查询，不能拼进 SQL
+        List<Long> tagIds = List.of();
         if (!wantTags.isEmpty()) {
-            list.removeIf(img -> !img.getTags().containsAll(wantTags));
+            tagIds = tagService.idsByNames(wantTags);
+            // 选中的标签里有一个压根不存在，那结果必然为空，不用白跑一次数据库
+            if (tagIds.size() < wantTags.size()) {
+                return PageResult.empty(pageNo, pageSize);
+            }
         }
 
+        LambdaQueryWrapper<Image> w = new LambdaQueryWrapper<>();
+
+        // 多标签是 AND 语义：group by 之后要求命中的标签数等于选中的个数
+        if (!tagIds.isEmpty()) {
+            String ids = tagIds.stream().map(String::valueOf).collect(Collectors.joining(","));
+            w.inSql(Image::getId,
+                    "select image_id from image_tags where tag_id in (" + ids + ") "
+                            + "group by image_id having count(distinct tag_id) = " + tagIds.size());
+        }
+
+        // 关键词：标题包含 或者 某个标签名包含。
+        // apply 里的 {0} 会被预编译成占位符，kw 不会直接拼进 SQL（防注入）
         if (!keyword.isBlank()) {
-            String kw = keyword.trim().toLowerCase();
-            list.removeIf(img -> !matchKeyword(img, kw));
+            String kw = keyword.trim();
+            w.and(x -> x.like(Image::getTitle, kw)
+                    .or()
+                    .apply("exists (select 1 from image_tags it join tags t on t.id = it.tag_id "
+                            + "where it.image_id = images.id and t.name like {0})", "%" + kw + "%"));
         }
 
         if (!"all".equals(ai)) {
-            boolean wantAi = "only".equals(ai);
-            list.removeIf(img -> Boolean.TRUE.equals(img.getIsAi()) != wantAi);
+            w.eq(Image::getIsAi, "only".equals(ai));
         }
 
         if ("like".equals(sort)) {
-            list.sort((a, b) -> nz(b.getLikeCount()) - nz(a.getLikeCount()));
+            w.orderByDesc(Image::getLikeCount);
         } else if ("fav".equals(sort)) {
-            list.sort((a, b) -> nz(b.getFavCount()) - nz(a.getFavCount()));
+            w.orderByDesc(Image::getFavCount);
         } else {
-            list.sort((a, b) -> {
-                if (a.getCreatedAt() == null || b.getCreatedAt() == null) return 0;
-                return b.getCreatedAt().compareTo(a.getCreatedAt());
-            });
+            w.orderByDesc(Image::getCreatedAt);
+        }
+        // 第二排序键兜底：时间戳完全相同的时候没有稳定顺序，翻页会出现重复或漏项
+        w.orderByDesc(Image::getId);
+
+        // PageHelper 只对「紧接着的第一次查询」生效，所以 startPage 必须紧贴 list(w)
+        PageHelper.startPage(pageNo, pageSize);
+        List<Image> rows = list(w);
+        PageInfo<Image> info = new PageInfo<>(rows);
+
+        fillTags(rows);
+
+        List<ImageVO> vos = rows.stream().map(ImageVO::from).toList();
+        return PageResult.of(vos, pageNo, pageSize, info.getTotal());
+    }
+
+    /** 只给当前页这 20 条打标签（原来是每次请求都把全表标签关联查一遍） */
+    private void fillTags(List<Image> rows) {
+        if (rows.isEmpty()) return;
+
+        List<Long> ids = rows.stream().map(Image::getId).toList();
+
+        Map<Long, List<String>> tagMap = new HashMap<>();
+        for (Map<String, Object> row : tagService.listImageTags(ids)) {
+            Long imageId = ((Number) row.get("imageId")).longValue();
+            tagMap.computeIfAbsent(imageId, k -> new ArrayList<>()).add((String) row.get("name"));
         }
 
-        long imgCount = list.size();
-        int from = (page - 1) * size;
-        int to = (int) Math.min((long) from + size, imgCount);
-
-        List<Image> pageList = from >= imgCount ? List.of() : list.subList(from, to);
-
-        List<ImageVO> vos = pageList.stream().map(ImageVO::from).toList();
-
-        return ImageListVO.of(vos, page, imgCount, to < imgCount);
+        for (Image img : rows) {
+            List<String> t = tagMap.get(img.getId());
+            img.setTags(t == null ? List.of() : t);
+        }
     }
 
     @Override
@@ -111,20 +143,24 @@ public class ImageServiceImpl extends ServiceImpl<ImageMapper, Image> implements
                 .toList();
     }
 
-    private static int nz(Integer v) {
-        return v == null ? 0 : v;
-    }
+    /** 删除自己上传的图片：先删库，成功了再删磁盘文件 */
+    @Override
+    public boolean deleteImage(Long imageId, Long userId) {
 
-    //关键词命中：标题或任一标签
-    private static boolean matchKeyword(Image img, String kw) {
-        if (img.getTitle() != null && img.getTitle().toLowerCase().contains(kw)) {
-            return true;
+        List<Image> myImg = lambdaQuery()
+                .eq(Image::getId, imageId)
+                .eq(Image::getUserId, userId)
+                .list();
+        if (myImg.isEmpty()) {
+            return false;
         }
-        for (String t : img.getTags()) {
-            if (t != null && t.toLowerCase().contains(kw)) {
-                return true;
-            }
+
+        boolean isDelete = removeById(imageId);
+        if (isDelete) {
+            UploadUtils.deleteByUrl(myImg.get(0).getUrl());
+            UploadUtils.deleteByUrl(myImg.get(0).getThumbUrl());
         }
-        return false;
+
+        return isDelete;
     }
 }

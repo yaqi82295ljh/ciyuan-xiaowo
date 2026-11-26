@@ -18,6 +18,18 @@ public class TagServiceImpl extends ServiceImpl<TagMapper,Tag> implements TagSer
         return baseMapper.selectImageTags();
     }
 
+    @Override
+    public List<Map<String, Object>> listImageTags(List<Long> imageIds) {
+        if (imageIds == null || imageIds.isEmpty()) return List.of();
+        return baseMapper.selectImageTagsByIds(imageIds);
+    }
+
+    @Override
+    public List<Long> idsByNames(List<String> names) {
+        if (names == null || names.isEmpty()) return List.of();
+        return baseMapper.selectIdsByNames(names);
+    }
+
     /** 把一串标签绑到某张图片上 */
     @Override
     @Transactional

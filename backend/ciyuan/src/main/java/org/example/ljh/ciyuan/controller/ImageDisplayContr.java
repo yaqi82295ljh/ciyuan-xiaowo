@@ -18,7 +18,7 @@ public class ImageDisplayContr {
         this.imageService = imageService;
     }
 
-    /** 查图片列表（查询参数直接绑到 ImageQueryDTO，默认值在 DTO 里） */
+    /** 查图片列表 **/
     @GetMapping
     public Result<?> getImage(ImageQueryDTO query) {
         return Result.success(imageService.listImages(query));

@@ -43,7 +43,7 @@ public class CommentServiceImp extends ServiceImpl<CommentMapper, Comment> imple
                 .orderByDesc(Comment::getId)
                 .list();
 
-        //一次把作者查出来，避免每条评论查一遍用户表
+        //一次性把作者查出来，避免每条评论都要查一遍用户表
         Set<Long> userIds = list.stream().map(Comment::getUserId).collect(Collectors.toSet());
 
         Map<Long, User> userMap = userIds.isEmpty()
@@ -69,7 +69,7 @@ public class CommentServiceImp extends ServiceImpl<CommentMapper, Comment> imple
         comment.setImageId(imageId);
         save(comment);
 
-        //评论数跟着 +1
+
         imageService.lambdaUpdate()
                 .eq(Image::getId, imageId)
                 .setSql("comment_count = comment_count + 1")

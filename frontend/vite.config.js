@@ -26,5 +26,21 @@ export default defineConfig({
 				changeOrigin: true
 			}
 		}
+	},
+	// preview 用来验证构建产物（npm run build 之后的真实性能）。
+	// 代理和 dev 保持一致，否则生产包打开接口全 404，测出来的指标没意义。
+	preview: {
+		host: 'localhost',
+		port: 4173,
+		proxy: {
+			'/api': {
+				target: 'http://localhost:9090',
+				changeOrigin: true
+			},
+			'/uploads': {
+				target: 'http://localhost:9090',
+				changeOrigin: true
+			}
+		}
 	}
 });

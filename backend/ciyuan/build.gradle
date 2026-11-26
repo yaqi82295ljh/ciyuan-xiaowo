@@ -39,6 +39,15 @@ dependencies {
     // ClassNotFoundException，所以这里显式引上。版本走上面的 BOM，和 starter 天然对齐。
     implementation 'com.baomidou:mybatis-plus-jsqlparser'
 
+    // PageHelper：SQL 级分页。
+    // 只引核心包，不引 pagehelper-spring-boot-starter —— 那个 starter 会再带一套
+    // mybatis-spring-boot-autoconfigure，和 MyBatis-Plus 的 starter 抢同一个
+    // SqlSessionFactory，Spring Boot 4 下大概率启动就报 bean 冲突。
+    // 这里手动把 PageInterceptor 塞进 MyBatis 的拦截器链（见 MybatisPlusConfig），可控得多。
+    // 版本选 6.x：它依赖 jsqlparser 5.x，和上面 mybatis-plus-jsqlparser 是同一代；
+    // 用 5.3.x 会拉 jsqlparser 4.x，两套解析器撞在一起分页 SQL 会改错。
+    implementation 'com.github.pagehelper:pagehelper:6.1.0'
+
     // MySQL JDBC 驱动。版本由 Spring Boot 的 BOM 统一管理，不用自己写版本号。
     // 新加了 MyBatis-Plus 之后它就不再是 runtimeOnly 了：starter 会转交 spring-boot-starter-jdbc，
     // 由连接池（HikariCP）负责建连，驱动需要参与自动配置的探测，放 implementation 更稳妥。

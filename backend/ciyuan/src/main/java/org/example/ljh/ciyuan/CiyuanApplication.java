@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
-/** 次元小窝 · 启动类 */
+
 @SpringBootApplication
 
 @RestController

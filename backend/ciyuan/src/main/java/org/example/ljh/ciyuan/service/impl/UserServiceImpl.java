@@ -11,13 +11,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
+    //登录账号
     @Override
     public UserVO login(String username, String password) {
         User user = lambdaQuery()
                 .eq(User::getUsername, username)
                 .one();
 
-        //用户不存在和密码错误都返回 null，由 controller 统一给一句"用户名或密码错误"
+
         if (user == null || !BCrypt.checkpw(password, user.getPassword())) {
             return null;
         }
@@ -27,9 +28,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     public boolean usernameExists(String username) {
-        return lambdaQuery().eq(User::getUsername, username).exists();
+        return lambdaQuery()
+                .eq(User::getUsername, username)
+                .exists();
     }
 
+    //创建用户
     @Override
     public UserVO create(String username, String rawPassword, String nickname) {
         User user = new User();
@@ -46,6 +50,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return UserVO.from(getById(userId));
     }
 
+    //修改个人资料
     @Override
     public UserVO updateProfile(Long userId, String nickname, String avatar, Boolean darkMode) {
         User patch = new User();

@@ -1,5 +1,8 @@
 <template>
 	<router-link class="item-show" :class="{ 'is-new': isNew }" :to="'/image/' + work.id">
+		<!-- 榜单页的名次角标，普通列表不传 rank 就不会渲染 -->
+		<span v-if="rank" class="rank-badge" :class="rankClass"><b>{{ rank }}</b></span>
+
 		<picture class="img-show">
 			<img
 				:src="work.img"
@@ -32,10 +35,14 @@ import { catName } from '@/utils/format';
 const props = defineProps({
 	work: { type: Object, required: true },
 	caption: { type: Boolean, default: false },
-	isNew: { type: Boolean, default: false }
+	isNew: { type: Boolean, default: false },
+	/** 榜单名次，null 表示不显示角标 */
+	rank: { type: Number, default: null }
 });
 
 const dead = ref(false);
+
+const rankClass = computed(() => (props.rank && props.rank <= 3 ? 'is-top' + props.rank : ''));
 
 const allTags = computed(() => {
 	const tags = props.work.ai ? ['AI 生成'] : [];
@@ -75,6 +82,51 @@ const captionSub = computed(() => {
 @keyframes card-in{
 	from{ opacity: 0; transform: translateY(14px); }
 	to  { opacity: 1; transform: translateY(0); }
+}
+
+/* 榜单名次：左上角斜角丝带（三角覆盖卡片圆角），数字压在丝带上 */
+.rank-badge{
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 2;
+	width: 62px;
+	height: 62px;
+	overflow: hidden;
+	border-top-left-radius: var(--r-md);
+	pointer-events: none;
+	transition: transform var(--dur) var(--ease-q);
+}
+
+/* 三角本体：右上到左下的斜边，正好贴着图片圆角 */
+.rank-badge::before{
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(135deg, #7d8fa1 0%, #5c7285 100%);
+	clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.rank-badge b{
+	position: absolute;
+	top: 9px;
+	left: 11px;
+	font-family: var(--font-display);
+	font-size: var(--fs-lg);
+	font-weight: 700;
+	line-height: 1;
+	color: #ffffff;
+	text-shadow: 0 1px 2px rgba(22, 34, 46, 0.3);
+}
+
+/* 前三名用品牌蓝渐变，越靠前越深 */
+.rank-badge.is-top1::before{ background: linear-gradient(135deg, #2f82c4, #14507c); }
+.rank-badge.is-top2::before{ background: linear-gradient(135deg, #4a94cf, #1d6ba6); }
+.rank-badge.is-top3::before{ background: linear-gradient(135deg, #7cb4e0, #2f82c4); }
+
+/* 和图片、标签一起上浮，别让角标掉队 */
+.item-show:hover .rank-badge{
+	transform: translateY(-4px);
 }
 
 .img-show{
@@ -155,6 +207,8 @@ const captionSub = computed(() => {
 /* 手机上把卡片压紧一点：圆角更小、标签更小，避免整页显得松散 */
 @media (max-width: 760px){
 	.img-show{ border-radius: var(--r-sm); }
+	.rank-badge{ width: 54px; height: 54px; border-top-left-radius: var(--r-sm); }
+	.rank-badge b{ top: 8px; left: 10px; font-size: var(--fs-md); }
 	.tag-show{ left: 8px; bottom: 8px; gap: 4px; }
 	.tagOnShow{ height: 20px; padding: 0 8px; font-size: 11px; }
 	.wf-cap{ margin-top: 6px; font-size: 12px; }

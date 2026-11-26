@@ -16,6 +16,6 @@ public interface FavoriteItemService extends IService<FavoriteItem> {
      */
     FavoriteVO toggleAndCount(Long userId, Long imageId);
 
-    /** 这个用户收藏过这张图没有 */
+    /** 用户收藏过这张图有没有 */
     boolean isFaved(Long userId, Long imageId);
 }

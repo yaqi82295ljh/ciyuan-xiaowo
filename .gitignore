@@ -40,3 +40,6 @@ frontend/.vite/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Visual Studio
+frontend/.vs/

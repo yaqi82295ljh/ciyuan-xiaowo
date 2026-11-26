@@ -27,8 +27,7 @@ public class LoginContr {
     @PostMapping
     public Result<?> login(LoginDTO dto) {
 
-        if (dto.getUsername() == null || dto.getUsername().isBlank()
-                || dto.getPassword() == null || dto.getPassword().isBlank()) {
+        if (dto.getUsername() == null || dto.getUsername().isBlank() || dto.getPassword() == null || dto.getPassword().isBlank()) {
             return Result.error("用户名或密码错误");
         }
 

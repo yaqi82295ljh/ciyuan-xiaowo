@@ -5,7 +5,7 @@ import org.example.ljh.ciyuan.entity.User;
 
 import java.time.LocalDateTime;
 
-/** 返回给前端的用户信息：没有 password 字段，从结构上保证密码不会漏出去 */
+
 @Data
 public class UserVO {
 

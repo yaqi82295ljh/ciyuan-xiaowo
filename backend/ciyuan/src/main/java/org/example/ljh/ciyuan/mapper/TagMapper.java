@@ -25,6 +25,30 @@ public interface TagMapper extends BaseMapper<Tag> {
     @Select("select id from tags where name = #{name} limit 1")
     Long selectIdByName(@Param("name") String name);
 
+    /**
+     * 按名字批量查标签 id。
+     * <p>标签名是用户输入，一律走 {@code #{}} 参数化，别拼字符串进去——那是 SQL 注入的口子。</p>
+     */
+    @Select({"<script>",
+            "select id from tags where name in",
+            "<foreach collection='names' item='n' open='(' separator=',' close=')'>#{n}</foreach>",
+            "</script>"})
+    List<Long> selectIdsByNames(@Param("names") List<String> names);
+
+    /**
+     * 只查指定这批图片的标签（给分页后的当前页打标签用）。
+     * <p>原来的 {@link #selectImageTags()} 是全表关联，数据一多就是第二个性能坑。</p>
+     */
+    @Select({"<script>",
+            "select it.image_id as imageId, t.name as name ",
+            "from image_tags it ",
+            "join tags t on t.id = it.tag_id ",
+            "where it.image_id in",
+            "<foreach collection='ids' item='id' open='(' separator=',' close=')'>#{id}</foreach> ",
+            "order by it.image_id, t.usage_count desc, t.id",
+            "</script>"})
+    List<Map<String, Object>> selectImageTagsByIds(@Param("ids") List<Long> ids);
+
     @Insert("insert ignore into image_tags (image_id, tag_id) values (#{imageId}, #{tagId})")
     int bindImageTag(@Param("imageId") Long imageId, @Param("tagId") Long tagId);
 

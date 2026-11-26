@@ -8,8 +8,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 /**
- * 上传相关的小工具：目录、扩展名、存盘、拼访问地址。
- * 原来这些散在 UploadContr 里，ImageUploadContr 还得 import static 它的成员。
+ * 上传相关的小工具。
  */
 public final class UploadUtils {
 
@@ -28,7 +27,7 @@ public final class UploadUtils {
         }
     }
 
-    /** 取扩展名（含点，如 ".png"），没有后缀返回空串 */
+    /** 取扩展名，没有后缀返回空串 */
     public static String extOf(String originalFilename) {
         if (originalFilename == null) return "";
         int dot = originalFilename.lastIndexOf('.');
@@ -51,11 +50,33 @@ public final class UploadUtils {
 
     /**
      * 文件名 → 可访问网址。
-     * 不能写死 localhost:9090：线上入库就成了 http://localhost:9090/...，
-     * 用户浏览器会去连自己电脑，必然裂图。按当前请求反推真实地址。
      */
     public static String urlOf(String fileName) {
         return ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/uploads/").path(fileName).toUriString();
+    }
+
+    /**删除文件  */
+    public static boolean deleteByUrl(String url){
+        if (url == null || url.isBlank()){
+            return false;
+        }
+        int i = url.lastIndexOf('/');
+
+        boolean result = false;
+        if (i > 0) {
+            url = url.trim();
+           String name = url.substring(i+1);
+            if (name.contains("..") || name.contains("/") || name.contains("\\")) {
+                return false;
+            }
+            if (name.isBlank()) {
+                return false;
+            }
+            File target = new File(DIR.getAbsoluteFile(), name);
+           result = target.delete();
+        }
+
+        return result;
     }
 }

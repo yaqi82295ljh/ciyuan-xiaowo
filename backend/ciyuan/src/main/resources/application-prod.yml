@@ -22,8 +22,11 @@ spring:
     password: ${DB_PASSWORD:}
 
     hikari:
-      minimum-idle: 3
-      maximum-pool-size: 15
+      # 线上并发比本地高，池子相应放大。25 是单机 4~8 核服务的常见上限，
+      # 前提是 MySQL 那边 max_connections（默认 151）留得够。
+      # 注意连接数不是越大越好：远超 CPU 核数只会增加上下文切换和数据库的线程开销。
+      minimum-idle: 8
+      maximum-pool-size: 25
       connection-timeout: 30000
       idle-timeout: 600000
       max-lifetime: 1800000

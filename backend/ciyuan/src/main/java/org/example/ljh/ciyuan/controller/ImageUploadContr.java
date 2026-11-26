@@ -47,7 +47,7 @@ public class ImageUploadContr {
         //落盘
         String name = UploadUtils.save(file);
 
-        //缩略图失败不拦着发布，thumbUrl 允许为空
+
         String thumbName = ThumbUtils.make(name);
         String thumbUrl = thumbName == null ? null : UploadUtils.urlOf(thumbName);
 
@@ -57,8 +57,11 @@ public class ImageUploadContr {
         image.setTitle(title.trim());
         image.setUrl(UploadUtils.urlOf(name));
         image.setIsAi(ai);
-        image.setWidth(width);
-        image.setHeight(height);
+        // 尺寸以图片真实像素为准。前端传来的值可能是 0，
+        // 而库里存 0 就意味着详情页没法按比例占位（图片加载完会把下面的内容顶下去）
+        int[] realSize = ThumbUtils.sizeOf(name);
+        image.setWidth(realSize != null ? realSize[0] : width);
+        image.setHeight(realSize != null ? realSize[1] : height);
         image.setThumbUrl(thumbUrl);
 
         imageService.save(image);
