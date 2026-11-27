@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 图片列表接口 */
 @RestController
 @RequestMapping("/img")
 public class ImageDisplayContr {
@@ -18,7 +17,6 @@ public class ImageDisplayContr {
         this.imageService = imageService;
     }
 
-    /** 查图片列表 **/
     @GetMapping
     public Result<?> getImage(ImageQueryDTO query) {
         return Result.success(imageService.listImages(query));

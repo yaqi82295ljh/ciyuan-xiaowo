@@ -7,7 +7,6 @@
 			</svg>
 		</button>
 
-		<!-- 手机上不放大搜索框，用页面标题占据左侧 -->
 		<div class="tb-head">
 			<h1 class="tb-title">{{ pageTitle }}</h1>
 		</div>
@@ -60,7 +59,6 @@
 		</div>
 	</header>
 </template>
-
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -103,3 +101,4 @@ async function onLogout() {
 	router.push('/');
 }
 </script>
+

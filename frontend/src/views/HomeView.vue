@@ -3,7 +3,6 @@
 		<h1 class="pg-title">发现首页</h1>
 	</header>
 
-	<!-- 手机端：筛选面板从底部滑出，点遮罩收起 -->
 	<div v-if="ui.filterSheet" class="filter-mask" @click="ui.closeFilterSheet()"></div>
 
 	<section class="filter" :class="{ 'is-collapsed': !filterOpen, 'is-open': ui.filterSheet }" aria-label="筛选作品">
@@ -26,7 +25,7 @@
 		</button>
 
 		<form @submit.prevent="applyFilter">
-			<!-- 第一行：关键词 + 排序 + 是否 AI -->
+
 			<div class="fl-row">
 				<div class="fl-search">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
@@ -61,7 +60,6 @@
 				</div>
 			</div>
 
-			<!-- 第二行：标签筛选 -->
 			<div class="fl-row">
 				<span class="fl-label">标签</span>
 				<input v-model="tagsInput" class="fl-input fl-input--tag" type="text" name="tags"
@@ -106,7 +104,6 @@
 
 	<WaterfallGrid :items="works" :new-id="newId"/>
 </template>
-
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -137,19 +134,16 @@ const aiOptions = [
 const works = ref([]);
 const newId = ref(null);
 
-// 筛选条件：先按 URL 回显，保存时再推回 URL
 const keyword = ref('');
 const tagsInput = ref('');
 const sort = ref('new');
 const ai = ref('all');
 
-// 移动端默认收起筛选，桌面端展开
 const filterOpen = ref(!window.matchMedia('(max-width: 760px)').matches);
 const moreOpen = ref(false);
 
 const selectedTags = computed(() => splitTags(tagsInput.value));
 
-// 手输框和热门标签是双向同步的：点标签改输入框，改输入框勾标签
 function toggleTag(name) {
 	const list = selectedTags.value;
 	const i = list.indexOf(name);
@@ -162,7 +156,7 @@ function toggleMore() {
 	moreOpen.value = !moreOpen.value;
 	try {
 		localStorage.setItem('flHotOpen', moreOpen.value ? '1' : '0');
-	} catch { /* 存不下就算了 */ }
+	} catch {  }
 }
 
 function syncFromQuery() {
@@ -170,7 +164,6 @@ function syncFromQuery() {
 	tagsInput.value = String(route.query.tags || '').replace(/[,，、]+/g, ' ');
 	sort.value = String(route.query.sort || 'new');
 	ai.value = String(route.query.ai || 'all');
-	// 选中的是折叠起来的标签时，自动展开
 	const extras = tags.list.slice(4).map((t) => t.name);
 	if (selectedTags.value.some((t) => extras.includes(t))) moreOpen.value = true;
 }
@@ -215,17 +208,16 @@ onMounted(() => {
 	loadFeed();
 	try {
 		moreOpen.value = moreOpen.value || localStorage.getItem('flHotOpen') === '1';
-	} catch { /* 默认收起 */ }
+	} catch {  }
 });
 
-// 顶栏搜索 / 侧栏标签点进来都是改 query，统一在这里响应
 watch(() => route.query, () => {
 	syncFromQuery();
 	loadFeed();
 });
 
-// 上传成功后刷新，让新作品出现在最前面
 watch(() => ui.lastUploaded, () => {
 	loadFeed();
 });
 </script>
+

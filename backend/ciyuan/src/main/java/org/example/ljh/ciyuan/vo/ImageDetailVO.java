@@ -2,7 +2,6 @@ package org.example.ljh.ciyuan.vo;
 
 import lombok.Data;
 
-/** 图片详情：图片 + 作者 + 当前用户是否赞/藏 */
 @Data
 public class ImageDetailVO {
 

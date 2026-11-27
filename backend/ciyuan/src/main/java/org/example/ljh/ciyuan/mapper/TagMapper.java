@@ -21,24 +21,15 @@ public interface TagMapper extends BaseMapper<Tag> {
     List<Map<String, Object>> selectImageTags();
 
 
-    /** 按名字查标签 id */
     @Select("select id from tags where name = #{name} limit 1")
     Long selectIdByName(@Param("name") String name);
 
-    /**
-     * 按名字批量查标签 id。
-     * <p>标签名是用户输入，一律走 {@code #{}} 参数化，别拼字符串进去——那是 SQL 注入的口子。</p>
-     */
     @Select({"<script>",
             "select id from tags where name in",
             "<foreach collection='names' item='n' open='(' separator=',' close=')'>#{n}</foreach>",
             "</script>"})
     List<Long> selectIdsByNames(@Param("names") List<String> names);
 
-    /**
-     * 只查指定这批图片的标签（给分页后的当前页打标签用）。
-     * <p>原来的 {@link #selectImageTags()} 是全表关联，数据一多就是第二个性能坑。</p>
-     */
     @Select({"<script>",
             "select it.image_id as imageId, t.name as name ",
             "from image_tags it ",

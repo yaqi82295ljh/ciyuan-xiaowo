@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 登录接口 */
 
 @RestController
 @RequestMapping("/login")
@@ -23,7 +22,6 @@ public class LoginContr {
         this.userService = userService;
     }
 
-    /** 登录（前端表单提交，直接绑到 LoginDTO 上） */
     @PostMapping
     public Result<?> login(LoginDTO dto) {
 
@@ -31,13 +29,11 @@ public class LoginContr {
             return Result.error("用户名或密码错误");
         }
 
-        //查人 + 对密码在 service 里
         UserVO user = userService.login(dto.getUsername(), dto.getPassword());
         if (user == null) {
             return Result.error("用户名或密码错误");
         }
 
-        //记下登录态
         StpUtil.login(user.getId());
 
         return Result.success(user);

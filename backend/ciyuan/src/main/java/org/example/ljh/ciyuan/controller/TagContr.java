@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 标签接口 */
 @RestController
 @RequestMapping("/tag")
 public class TagContr {
@@ -27,7 +26,6 @@ public class TagContr {
         this.imageService = imageService;
     }
 
-    /** 标签列表 */
     @GetMapping
     public Result<?> tagList() {
         List <Tag> tags = tagService.lambdaQuery()

@@ -4,7 +4,6 @@ import lombok.Data;
 
 import java.util.List;
 
-/** 图片列表分页结果 */
 @Data
 public class ImageListVO {
 

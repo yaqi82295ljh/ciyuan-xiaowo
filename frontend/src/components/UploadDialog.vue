@@ -15,7 +15,6 @@
 					</button>
 				</header>
 
-				<!-- 表单 -->
 				<div v-show="!done" class="up-body">
 					<div v-if="alertMsg" class="up-alert" role="alert">
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -105,7 +104,6 @@
 					</div>
 				</div>
 
-				<!-- 发布成功 -->
 				<div v-if="done" class="up-done">
 					<div class="up-done-icon">
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
@@ -147,7 +145,6 @@
 		</div>
 	</Teleport>
 </template>
-
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -186,7 +183,6 @@ const cats = [
 	{ key: 'char', name: '人物立绘' }
 ];
 
-// 分区页里只允许传本分区的作品（路由 meta.cat：1=wall 2=char）
 const pageCatKey = computed(() => (route.meta.cat === 2 ? 'char' : route.meta.cat === 1 ? 'wall' : ''));
 const catLocked = computed(() => !!pageCatKey.value);
 const catHint = computed(() => {
@@ -204,7 +200,6 @@ watch(() => ui.uploadOpen, (open) => {
 	}
 });
 
-// 切路由时如果弹窗还开着，分区默认值要跟着变
 watch(pageCatKey, () => { if (ui.uploadOpen) cat.value = pageCatKey.value || 'wall'; });
 
 function resetForm() {
@@ -257,7 +252,6 @@ function onDrop(e) {
 	if (f) setFile(f);
 }
 
-// 阻止把图片拖到弹窗外时被浏览器直接打开
 function preventWindowDrop(e) { e.preventDefault(); }
 
 function setFile(f) {
@@ -325,7 +319,6 @@ async function submit() {
 	try {
 		const url = await api.postForm('/imgUpload', fd);
 		done.value = true;
-		// 通知首页 / 个人中心刷新列表
 		ui.notifyUploaded({ url, title: title.value.trim() || '无标题', cat: cat.value });
 		revokePreview();
 		file.value = null;

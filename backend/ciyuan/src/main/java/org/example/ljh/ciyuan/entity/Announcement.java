@@ -15,9 +15,9 @@ public class Announcement {
 
     private String content;
 
-    private Boolean enabled;  //是否启用
+    private Boolean enabled;
 
-    private Boolean pinned;  //是否置顶
+    private Boolean pinned;
 
     private LocalDateTime createdAt;
 }

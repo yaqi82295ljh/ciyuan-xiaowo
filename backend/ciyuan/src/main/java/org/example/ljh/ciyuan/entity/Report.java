@@ -11,9 +11,9 @@ public class Report {
 
     private Long id;
 
-    private Byte type;  //举报目标类型
+    private Byte type;
 
-    private Long targetId;  //被举报对象的 id
+    private Long targetId;
 
     private Long reporterId;
 
@@ -21,7 +21,7 @@ public class Report {
 
     private String detail;
 
-    private Byte status;  //审核状态
+    private Byte status;
 
     private LocalDateTime createdAt;
 }

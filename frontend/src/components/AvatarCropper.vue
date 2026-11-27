@@ -23,7 +23,6 @@
 				<span class="cropmask" :style="mask.left"></span>
 				<span class="cropmask" :style="mask.right"></span>
 
-				<!-- 正方形选框 -->
 				<div
 					ref="boxRef"
 					class="cropper__box"
@@ -47,7 +46,6 @@
 				</div>
 			</div>
 
-			<!-- 手机上没有滚轮，靠滑块缩放 -->
 			<div class="cropper__tools">
 				<span class="cropper__hint">拖动图片或选框调整，滑块缩放</span>
 				<input
@@ -64,16 +62,15 @@
 		</div>
 	</div>
 </template>
-
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 
-const OUT_SIZE = 200;        // 导出的正方形边长
+const OUT_SIZE = 200;
 const BOX_MIN = 40;
 const BOX_MAX = 400;
 const SCALE_MIN = 0.6;
 const SCALE_MAX = 5;
-const MIN_VISIBLE = 40;      // 平移时至少留出多少像素可见
+const MIN_VISIBLE = 40;
 
 const emit = defineEmits(['cropped', 'cancel']);
 
@@ -83,14 +80,13 @@ const scrollerRef = ref(null);
 const stageRef = ref(null);
 const imgRef = ref(null);
 
-// 裁剪状态。disp* 是图片缩放平移后的实际显示位置，由 applyScale 计算
 const st = reactive({
 	naturalW: 0,
 	naturalH: 0,
 	baseW: 0,
-	baseH: 0,          // 图片未变换时的显示尺寸（只量一次）
+	baseH: 0,
 	baseCx: 0,
-	baseCy: 0,          // 图片零位移中心（相对容器）
+	baseCy: 0,
 	scale: 1,
 	panX: 0,
 	panY: 0,
@@ -101,7 +97,7 @@ const st = reactive({
 	boxSize: 140,
 	boxX: 0,
 	boxY: 0,
-	mode: null,        // null | 'move' | 'resize' | 'pan'
+	mode: null,
 	startX: 0,
 	startY: 0,
 	startBoxX: 0,
@@ -112,7 +108,7 @@ const st = reactive({
 	corner: null
 });
 
-let imgEl = null;      // 内存里的原始 Image 对象（导出 canvas 用）
+let imgEl = null;
 
 const boxStyle = computed(() => ({
 	width: st.boxSize + 'px',
@@ -121,7 +117,6 @@ const boxStyle = computed(() => ({
 	top: st.boxY + 'px'
 }));
 
-// 四块遮罩盖住选框外的图片区域
 const mask = computed(() => {
 	const x = st.dispX, y = st.dispY, w = st.dispW, h = st.dispH;
 	const bx = st.boxX, by = st.boxY, bs = st.boxSize;
@@ -186,10 +181,8 @@ function openCropper(img, src) {
 	st.naturalH = img.naturalHeight;
 	imgSrc.value = src;
 	open.value = true;
-	// 等浏览器完成布局再量尺寸
 	requestAnimationFrame(() => {
 		if (imgRef.value.complete) requestAnimationFrame(resetBox);
-		// 没加载完的话 onImgLoad 里会调
 	});
 }
 
@@ -211,12 +204,10 @@ function stagePoint(e) {
 	return { x: e.clientX - r.left, y: e.clientY - r.top };
 }
 
-/** 把指针捕获到舞台：手指滑出元素边界后仍能继续收到 move/up */
 function capturePointer(e) {
 	try {
 		stageRef.value.setPointerCapture(e.pointerId);
 	} catch {
-		/* 某些旧浏览器不支持，忽略 */
 	}
 }
 
@@ -329,7 +320,6 @@ function endDrag() {
 function zoomAt(targetScale, anchor) {
 	targetScale = Math.max(SCALE_MIN, Math.min(SCALE_MAX, targetScale));
 
-	// 以鼠标位置为锚点缩放
 	const ax = (anchor.x - st.dispX) / st.dispW;
 	const ay = (anchor.y - st.dispY) / st.dispH;
 	st.scale = targetScale;
@@ -350,14 +340,12 @@ function onWheel(e) {
 	zoomAt(st.scale * step, stagePoint(e));
 }
 
-/** 手机上的缩放滑块：以可视区中心为锚点 */
 function onZoomInput(e) {
 	if (!imgEl) return;
 	const sc = scrollerRef.value;
 	zoomAt(Number(e.target.value) / 100, { x: sc.clientWidth / 2, y: sc.clientHeight / 2 });
 }
 
-// 导出选区：在隐藏 canvas 上把选框区域画成 200×200 的 JPEG
 function cropNow(onDone, onFail) {
 	if (!imgEl) return onFail('没有正在裁剪的图片。');
 
@@ -370,7 +358,7 @@ function cropNow(onDone, onFail) {
 
 	const relX = st.boxX - st.dispX;
 	const relY = st.boxY - st.dispY;
-	const ratio = st.naturalW / st.dispW;   // 显示尺寸 → 原始像素
+	const ratio = st.naturalW / st.dispW;
 
 	let sx = Math.max(0, Math.round(relX * ratio));
 	let sy = Math.max(0, Math.round(relY * ratio));

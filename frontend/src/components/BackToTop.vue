@@ -7,7 +7,6 @@
 		@click="toTop"
 	>↑</button>
 </template>
-
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue';
 
@@ -98,7 +97,6 @@ onUnmounted(() => {
 	transition: transform var(--dur-press) var(--ease);
 }
 
-/* 移动端：缩小并贴近右下，避开系统手势条，别挡住图片 */
 @media (max-width: 760px){
 	.back-to-top{
 		right: 14px;

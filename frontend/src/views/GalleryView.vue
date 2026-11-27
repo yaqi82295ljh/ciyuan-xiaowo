@@ -3,7 +3,6 @@
 		<h1 class="pg-title">{{ pageTitle }}</h1>
 	</header>
 
-	<!-- 手机上侧栏是抽屉，两个分区之间需要个直接切换的入口 -->
 	<nav class="cat-seg" aria-label="分区切换">
 		<router-link class="cat-seg-item" :class="{ 'is-on': cat === 1 }" to="/wall">风景壁纸</router-link>
 		<router-link class="cat-seg-item" :class="{ 'is-on': cat === 2 }" to="/char">人物立绘</router-link>
@@ -11,7 +10,6 @@
 
 	<WaterfallGrid :items="works" empty-text="这个分区还空着，等第一张作品来~"/>
 </template>
-
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -48,6 +46,6 @@ async function loadGallery() {
 
 onMounted(loadGallery);
 
-// 上传成功后刷新分区列表
 watch(() => ui.lastUploaded, loadGallery);
 </script>
+

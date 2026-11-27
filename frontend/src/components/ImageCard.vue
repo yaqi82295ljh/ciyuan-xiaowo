@@ -1,6 +1,6 @@
 <template>
 	<router-link class="item-show" :class="{ 'is-new': isNew }" :to="'/image/' + work.id">
-		<!-- 榜单页的名次角标，普通列表不传 rank 就不会渲染 -->
+		
 		<span v-if="rank" class="rank-badge" :class="rankClass"><b>{{ rank }}</b></span>
 
 		<picture class="img-show">
@@ -15,12 +15,12 @@
 			/>
 		</picture>
 
-		<!-- 浮在图片左下角的标签 -->
+		
 		<div v-if="!caption && allTags.length" class="tag-show">
 			<span v-for="t in allTags" :key="t" class="tagOnShow">{{ t }}</span>
 		</div>
 
-		<!-- 个人中心的作品卡带文字说明 -->
+		
 		<template v-if="caption">
 			<p class="wf-cap">{{ work.title }}</p>
 			<p class="wf-cap-sub">{{ captionSub }}</p>
@@ -36,7 +36,6 @@ const props = defineProps({
 	work: { type: Object, required: true },
 	caption: { type: Boolean, default: false },
 	isNew: { type: Boolean, default: false },
-	/** 榜单名次，null 表示不显示角标 */
 	rank: { type: Number, default: null }
 });
 
@@ -58,7 +57,6 @@ const captionSub = computed(() => {
 </script>
 
 <style scoped>
-/* 卡片本体：位置由 useWaterfall 计算后内联写入 */
 .item-show{
 	position: absolute;
 	cursor: pointer;
@@ -84,7 +82,6 @@ const captionSub = computed(() => {
 	to  { opacity: 1; transform: translateY(0); }
 }
 
-/* 榜单名次：左上角斜角丝带（三角覆盖卡片圆角），数字压在丝带上 */
 .rank-badge{
 	position: absolute;
 	top: 0;
@@ -98,7 +95,6 @@ const captionSub = computed(() => {
 	transition: transform var(--dur) var(--ease-q);
 }
 
-/* 三角本体：右上到左下的斜边，正好贴着图片圆角 */
 .rank-badge::before{
 	content: '';
 	position: absolute;
@@ -119,12 +115,10 @@ const captionSub = computed(() => {
 	text-shadow: 0 1px 2px rgba(22, 34, 46, 0.3);
 }
 
-/* 前三名用品牌蓝渐变，越靠前越深 */
 .rank-badge.is-top1::before{ background: linear-gradient(135deg, #2f82c4, #14507c); }
 .rank-badge.is-top2::before{ background: linear-gradient(135deg, #4a94cf, #1d6ba6); }
 .rank-badge.is-top3::before{ background: linear-gradient(135deg, #7cb4e0, #2f82c4); }
 
-/* 和图片、标签一起上浮，别让角标掉队 */
 .item-show:hover .rank-badge{
 	transform: translateY(-4px);
 }
@@ -133,7 +127,6 @@ const captionSub = computed(() => {
 	display: block;
 	overflow: hidden;
 	border-radius: var(--r-md);
-	/* 不留 min-height：横图会被撑出底部空白，卡片高度交给图片自己决定 */
 	background-color: var(--blue-50);
 	box-shadow: 0 1px 2px rgba(43, 58, 69, 0.06);
 	transition: transform var(--dur) var(--ease-q);
@@ -180,7 +173,6 @@ const captionSub = computed(() => {
 	box-shadow: 0 1px 3px rgba(43, 58, 69, 0.20);
 }
 
-/* 刚发布的卡片闪一下 */
 .item-show.is-new .img-show{
 	animation: up-flash 1.4s var(--ease) 2;
 }
@@ -189,7 +181,6 @@ const captionSub = computed(() => {
 	50%     { box-shadow: 0 0 0 4px rgba(29, 107, 166, 0.5); }
 }
 
-/* 卡片下方的文字说明 */
 .wf-cap{
 	margin: 8px 2px 0;
 	font-size: 13px;
@@ -204,7 +195,6 @@ const captionSub = computed(() => {
 	color: var(--ink-400);
 }
 
-/* 手机上把卡片压紧一点：圆角更小、标签更小，避免整页显得松散 */
 @media (max-width: 760px){
 	.img-show{ border-radius: var(--r-sm); }
 	.rank-badge{ width: 54px; height: 54px; border-top-left-radius: var(--r-sm); }

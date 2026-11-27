@@ -5,7 +5,6 @@
 				<img class="sb-logo-img" src="/resources/logo.png" alt="次元小窝"/>
 			</router-link>
 
-			<!-- 关闭按钮，只在移动端显示 -->
 			<button class="sb-close" type="button" aria-label="收起菜单" title="收起菜单" @click="emit('close')">
 				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
 					stroke-linecap="round" stroke-linejoin="round">
@@ -16,7 +15,6 @@
 
 		<p class="sb-sub">一个装满可爱美图的小窝</p>
 
-		<!-- 账号区：只在移动端抽屉里出现（桌面端走顶栏按钮） -->
 		<div v-if="auth.isLoggedIn" class="sb-auth">
 			<router-link class="sb-user" to="/my">
 				<span class="sb-user-avatar">
@@ -89,7 +87,6 @@
 		</nav>
 	</aside>
 </template>
-
 <script setup>
 import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -154,7 +151,6 @@ const myNav = [
 	}
 ];
 
-// 高亮规则：/my 下按 hash 区分「个人中心」和「我的收藏」，其余按路径精确匹配
 function isActive(item) {
 	if (item.nav === 'fav') return route.path === '/my' && route.hash === '#fav';
 	if (item.nav === 'my') return route.path === '/my' && route.hash !== '#fav';
@@ -175,3 +171,4 @@ async function onLogout() {
 
 onMounted(() => { tags.fetchTags(); });
 </script>
+

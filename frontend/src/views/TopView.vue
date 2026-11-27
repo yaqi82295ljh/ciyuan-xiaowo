@@ -12,12 +12,10 @@ import { api } from '@/utils/api';
 import { toWork } from '@/utils/format';
 import WaterfallGrid from '@/components/WaterfallGrid.vue';
 
-// 后端单页上限就是 200，一次取满；榜单按热度排，分页拉取会打乱全局顺序
 const PAGE_SIZE = 200;
 
 const list = ref([]);
 
-// 热度公式：点赞 : 收藏 : 浏览 = 3 : 5 : 2，各自除以榜内最大值归一化
 function buildList(works) {
 	let maxLikes = 0;
 	let maxFavs = 0;
@@ -28,7 +26,6 @@ function buildList(works) {
 		maxViews = Math.max(maxViews, w.views);
 	});
 
-	// 全 0 的数据（新站）直接按最新排，不除 0
 	if (!maxLikes && !maxFavs && !maxViews) return works;
 
 	return works
@@ -50,3 +47,4 @@ onMounted(async () => {
 	}
 });
 </script>
+

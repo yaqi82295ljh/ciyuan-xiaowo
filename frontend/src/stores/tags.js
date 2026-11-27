@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia';
 import { api } from '@/utils/api';
 
-/** 热门标签：侧栏和首页筛选共用一份，只拉一次 */
 export const useTagStore = defineStore('tags', {
 	state: () => ({
 		list: [],

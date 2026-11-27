@@ -11,11 +11,11 @@ public class LoliApplication {
 
     private Long id;
 
-    private Long userId;  //申请人
+    private Long userId;
 
     private String reason;
 
-    private Byte status;  //审核状态
+    private Byte status;
 
     private Long reviewedBy;
 

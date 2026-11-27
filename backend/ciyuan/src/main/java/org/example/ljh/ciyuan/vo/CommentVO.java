@@ -6,15 +6,14 @@ import org.example.ljh.ciyuan.entity.User;
 
 import java.time.LocalDateTime;
 
-/** 评论 VO：评论本体 + 作者昵称/头像 */
 @Data
 public class CommentVO {
 
     private Long id;
     private Long userId;
 
-    private String nickname;  //来自 users 表
-    private String avatar;  //来自 users 表
+    private String nickname;
+    private String avatar;
 
     private String content;
     private LocalDateTime createdAt;

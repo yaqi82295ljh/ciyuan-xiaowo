@@ -30,14 +30,12 @@ public class TagServiceImpl extends ServiceImpl<TagMapper,Tag> implements TagSer
         return baseMapper.selectIdsByNames(names);
     }
 
-    /** 把一串标签绑到某张图片上 */
     @Override
     @Transactional
     public void bindTags(Long imageId, Long categoryId, String raw) {
 
         if (raw == null || raw.trim().isEmpty()) return;
 
-        //拆标签
         for (String part : raw.split("[,，、\\s]+")) {
             String name = part.trim();
             if (name.isEmpty()) continue;
@@ -53,7 +51,6 @@ public class TagServiceImpl extends ServiceImpl<TagMapper,Tag> implements TagSer
                 tagId = tag.getId();
             }
 
-            //建关联
             int rows = baseMapper.bindImageTag(imageId, tagId);
 
             if (rows > 0) baseMapper.incUsageCount(tagId);

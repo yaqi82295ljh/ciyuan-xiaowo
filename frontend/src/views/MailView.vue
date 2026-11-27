@@ -1,6 +1,6 @@
 <template>
 	<section class="mailbox" :class="{ 'is-detail': !!activeMail }" aria-label="私信箱">
-		<!-- 左栏：会话列表 -->
+
 		<div class="mb-list">
 			<div class="mb-list-head">
 				<h3 class="mb-list-title">收件箱</h3>
@@ -39,7 +39,6 @@
 			</div>
 		</div>
 
-		<!-- 右栏：正文 -->
 		<div class="mb-view">
 			<header class="mb-view-head">
 				<button class="mb-back" type="button" aria-label="返回列表" @click="activeMail = null">
@@ -72,7 +71,6 @@
 				</template>
 			</div>
 
-			<!-- 没选中会话时不显示回复框，避免「能打字却发不出去」的假交互 -->
 			<form v-if="activeMail" class="mb-reply" @submit.prevent="sendReply">
 				<textarea
 					ref="replyRef"
@@ -104,12 +102,9 @@
 		</div>
 	</section>
 </template>
-
 <script setup>
 import { computed, nextTick, ref } from 'vue';
 
-// 私信后端接口还没做（MailContr 是空壳），这里先保留完整的会话界面与空态；
-// 路由上已经挂了登录守卫，未登录进不来。
 const mails = ref([]);
 const activeMail = ref(null);
 const replyText = ref('');

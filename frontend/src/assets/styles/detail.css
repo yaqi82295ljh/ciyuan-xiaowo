@@ -89,8 +89,6 @@ a{ color: inherit; }
 	align-items: center;
 	justify-content: center;
 	min-height: 320px;
-	/* 宽高比由模板按图片真实尺寸内联写入，这里只兜底：
-	   极端竖图（比如 800×2400）别把容器撑到几屏高，图交给 .dt-img 的 max-height 收着 */
 	max-height: calc(76vh + 26px);
 	padding: var(--sp-3);
 	background: var(--surface);
@@ -311,7 +309,6 @@ a{ color: inherit; }
 
 .dt-btn--ghost{ color: var(--blue-700); }
 
-/* 危险操作：删除自己的作品 */
 .dt-btn--danger{ color: var(--alert); }
 .dt-btn--danger:hover{ background: var(--alert-soft); border-color: var(--alert-line); }
 .dt-btn--danger:disabled{ opacity: .55; cursor: not-allowed; }
@@ -414,7 +411,6 @@ a{ color: inherit; }
 	gap: var(--sp-3);
 	margin-top: var(--sp-2);
 }
-/* 发表是这一块的主操作，比工具栏里的小按钮给足分量 */
 .dt-cform-foot .dt-btn{
 	flex: 0 0 auto;
 	height: 40px;
@@ -559,7 +555,6 @@ a{ color: inherit; }
 	transition: opacity var(--dur-fast) var(--ease);
 }
 
-/* ===== 删除确认弹窗 ===== */
 .dt-modal{
 	position: fixed;
 	inset: 0;
@@ -604,7 +599,6 @@ a{ color: inherit; }
 	gap: var(--sp-2);
 }
 
-/* 实心红：确认删除用，比描边那版更"重"，一眼能看出是危险操作 */
 .dt-btn--danger-solid{
 	background: var(--alert);
 	border-color: var(--alert);
@@ -645,7 +639,6 @@ a{ color: inherit; }
 	.dt-logo{ height: 22px; }
 	.dt-back{ height: 34px; font-size: var(--fs-sm); }
 
-	/* 手机上不要卡片堆叠，改成整屏分段的纵向流水 */
 	.dt-wrap{ padding: 0 0 calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); }
 	.dt{ grid-template-columns: minmax(0, 1fr); gap: 0; }
 	.dt-stage{ background: var(--paper); }
@@ -656,7 +649,6 @@ a{ color: inherit; }
 		font-size: var(--fs-xs);
 	}
 
-	/* 大图铺满屏宽，去掉白框和内边距 */
 	.dt-frame{
 		min-height: 0;
 		max-height: calc(74vh + 2px);
@@ -695,7 +687,6 @@ a{ color: inherit; }
 	.dt-stat b{ font-size: var(--fs-lg); }
 	.dt-acts{ margin: var(--sp-3) 0; gap: 8px; flex-wrap: nowrap; }
 	.dt-acts .dt-btn{ flex: 1 1 0; height: 42px; padding: 0 8px; }
-	/* 手机上不跟着撑满一行，但也不缩成一粒 */
 	.dt-cform-foot .dt-btn{ flex: 0 0 auto; height: 36px; padding: 0 22px; }
 	.dt-meta{ font-size: var(--fs-sm); }
 
@@ -710,7 +701,6 @@ a{ color: inherit; }
 	.dt-comments{ border-bottom: 1px solid var(--line); }
 	.dt-cinput{ min-height: 68px; }
 
-	/* 同分区推荐：手机上做成横向滑动条，比六宫格省一半高度 */
 	.dt-rgrid{
 		display: flex;
 		gap: 10px;
@@ -728,7 +718,6 @@ a{ color: inherit; }
 
 	.dt-toast{ bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 
-	/* 弹窗在手机上铺满可用宽度，两个按钮平分一行好点 */
 	.dt-modal{ padding: var(--sp-4); }
 	.dt-modal-box{ max-width: none; padding: var(--sp-4); }
 	.dt-modal-acts{ gap: 10px; }
@@ -738,7 +727,6 @@ a{ color: inherit; }
 @media (max-width: 420px){
 	.dt-acts .dt-btn{ flex: 1 1 auto; }
 
-	/* 四项挤一行才读得顺，分隔线全部去掉，靠留白分区 */
 	.dt-stats{ gap: 0; padding: var(--sp-2) 0; }
 
 	.dt-stat{ padding: var(--sp-2) 0; }

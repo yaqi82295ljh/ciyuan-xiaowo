@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** 图片详情与互动：评论、点赞、收藏 */
 @RestController
 @RequestMapping("/img")
 public class ImageDetailContr {
@@ -42,13 +41,11 @@ public class ImageDetailContr {
         this.userService = userService;
     }
 
-    /** 查评论 */
     @GetMapping("/{id}/comments")
     public Result<List<CommentVO>> getComments(@PathVariable("id") Long imageId) {
         return Result.success(commentService.listByImage(imageId));
     }
 
-    /** 发评论 */
     @PostMapping("/{id}/comments")
     public Result<CommentVO> addComment(@PathVariable("id") Long imageId,
                                         @RequestBody CommentDTO dto) {
@@ -69,7 +66,6 @@ public class ImageDetailContr {
         return Result.success(vo);
     }
 
-    /** 点赞开关 */
     @PostMapping("/{id}/like")
     public Result<LikeVO> toggleLike(@PathVariable("id") Long imageId) {
         LikeVO vo = likeService.toggle(StpUtil.getLoginIdAsLong(), imageId);
@@ -79,7 +75,6 @@ public class ImageDetailContr {
         return Result.success(vo);
     }
 
-    /** 收藏开关 */
     @PostMapping("/{id}/favorite")
     public Result<FavoriteVO> toggleFavorite(@PathVariable("id") Long imageId) {
         FavoriteVO vo = favoriteItemService.toggleAndCount(StpUtil.getLoginIdAsLong(), imageId);
@@ -89,7 +84,6 @@ public class ImageDetailContr {
         return Result.success(vo);
     }
 
-    /** 查详情 */
     @GetMapping("/{id}")
     public Result<ImageDetailVO> getDetail(@PathVariable("id") Long imageId) {
 
@@ -101,7 +95,6 @@ public class ImageDetailContr {
         ImageDetailVO vo = new ImageDetailVO();
         vo.setImage(ImageVO.from(image));
 
-        //作者信息里没有 password 字段
         UserVO author = userService.getByIdSafe(image.getUserId());
         vo.setAuthor(author);
 

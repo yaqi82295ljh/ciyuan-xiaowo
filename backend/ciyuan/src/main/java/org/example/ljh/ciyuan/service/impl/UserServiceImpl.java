@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
 
-    //登录账号
     @Override
     public UserVO login(String username, String password) {
         User user = lambdaQuery()
@@ -33,7 +32,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .exists();
     }
 
-    //创建用户
     @Override
     public UserVO create(String username, String rawPassword, String nickname) {
         User user = new User();
@@ -50,7 +48,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         return UserVO.from(getById(userId));
     }
 
-    //修改个人资料
     @Override
     public UserVO updateProfile(Long userId, String nickname, String avatar, Boolean darkMode) {
         User patch = new User();

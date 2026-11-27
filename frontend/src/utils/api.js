@@ -1,10 +1,4 @@
-/**
- * 统一 API 请求封装。
- * 后端 Result 结构：{ code, message, data }，code === 200 为成功。
- * 所有请求带 credentials，登录态走 JSESSIONID Cookie（开发环境由 Vite 代理同源转发）。
- */
 
-/** 带业务码的错误，code 为后端 Result.code（如 401 未登录） */
 export class ApiError extends Error {
 	constructor(message, code) {
 		super(message);
@@ -13,20 +7,11 @@ export class ApiError extends Error {
 	}
 }
 
-/** 未登录错误统一以「未登录」开头，方便调用方识别 */
 function toError(json) {
 	if (json.code === 401) return new ApiError('未登录或登录已过期', 401);
 	return new ApiError(json.message || '操作失败', json.code);
 }
 
-/**
- * 发请求，成功返回 data，失败抛 ApiError。
- * @param {string} path 接口路径（不含 /api 前缀）
- * @param {object} [options]
- * @param {string} [options.method] HTTP 方法
- * @param {object} [options.body] JSON 请求体（自动加 Content-Type）
- * @param {URLSearchParams|FormData} [options.form] 表单 / multipart 请求体
- */
 export async function request(path, { method = 'GET', body, form } = {}) {
 	const opts = { method, credentials: 'include' };
 	if (form) {

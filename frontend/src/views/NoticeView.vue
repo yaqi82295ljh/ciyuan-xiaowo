@@ -7,5 +7,4 @@
 		<p class="plist-empty">还没有发布任何公告，有新消息会在这里通知。</p>
 	</section>
 </template>
-
 <style scoped src="@/assets/styles/page.css"></style>

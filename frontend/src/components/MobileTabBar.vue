@@ -10,7 +10,6 @@
 		</router-link>
 	</nav>
 </template>
-
 <script setup>
 import { useRoute } from 'vue-router';
 

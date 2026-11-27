@@ -7,7 +7,6 @@ import java.util.List;
 
 public interface CollectionService extends IService<Collection> {
 
-    //获取用户的所有收藏夹
     List<Collection> getCollectionsByUserId(Integer userId);
 
 }

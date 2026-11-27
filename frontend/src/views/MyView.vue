@@ -65,14 +65,12 @@
 				</button>
 			</nav>
 
-			<!-- 我的作品 -->
 			<section v-show="tab === 'images'" class="panel">
 				<div class="panel-inner">
 					<WaterfallGrid :items="works" caption empty-text="还没有上传过作品"/>
 				</div>
 			</section>
 
-			<!-- 我的收藏（接口未上线，先空态） -->
 			<section v-show="tab === 'fav'" class="panel">
 				<div class="panel-inner">
 					<div class="empty">
@@ -86,7 +84,6 @@
 				</div>
 			</section>
 
-			<!-- 我的评论（接口未上线，先空态） -->
 			<section v-show="tab === 'comments'" class="panel">
 				<div class="panel-inner">
 					<div class="empty">
@@ -99,7 +96,6 @@
 				</div>
 			</section>
 
-			<!-- 账号设置 -->
 			<section v-show="tab === 'settings'" class="panel">
 				<div class="panel-inner">
 					<div class="toast" :class="{ 'toast--warn': toastWarn }" :hidden="!toastMsg">
@@ -175,7 +171,6 @@
 		</div>
 	</div>
 </template>
-
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -229,7 +224,6 @@ function showToast(msg, warn = false) {
 
 function setTab(name) {
 	tab.value = name;
-	// 同步到 hash：侧栏「我的收藏」靠它定位
 	history.replaceState(null, '', '/my' + (name === 'images' ? '' : '#' + name));
 }
 
@@ -250,7 +244,6 @@ async function loadMyWorks() {
 	}
 }
 
-// 选头像文件 → 进裁剪器
 function onPickAvatar(e) {
 	const file = e.target.files && e.target.files[0];
 	e.target.value = '';
@@ -273,7 +266,6 @@ function onPickAvatar(e) {
 	reader.readAsDataURL(file);
 }
 
-// 裁剪完成 → 上传拿到 URL → 填进表单
 async function onCropped(blob) {
 	avatarNote.value = '正在上传…';
 	const fd = new FormData();
@@ -309,7 +301,6 @@ async function submit() {
 	showToast('');
 
 	if (cropperRef.value && cropperRef.value.isOpen()) {
-		// 还有没确认裁剪的图，先导出
 		cropperRef.value.cropNow(onCropped, (msg) => showToast(msg, true));
 		return;
 	}
@@ -339,16 +330,13 @@ async function submit() {
 function onPageShow(e) { if (e.persisted) loadMyWorks(); }
 
 onMounted(async () => {
-	// 路由守卫已保证登录，但资料可能不是最新，强制拉一次
 	await auth.fetchMe(true);
 	initForm();
 	loadMyWorks();
 	document.title = auth.displayName + ' · 个人中心';
 
-	// 侧栏「我的收藏」进来是 /my#fav
 	if (route.hash === '#fav') tab.value = 'fav';
 
-	// bfcache 恢复时作品可能旧了
 	window.addEventListener('pageshow', onPageShow);
 });
 
@@ -356,7 +344,6 @@ onBeforeUnmount(() => {
 	window.removeEventListener('pageshow', onPageShow);
 });
 
-// 上传作品后刷新「我的作品」
 watch(() => ui.lastUploaded, loadMyWorks);
 </script>
 

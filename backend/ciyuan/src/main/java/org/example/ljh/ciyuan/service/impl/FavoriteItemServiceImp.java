@@ -89,7 +89,6 @@ public class FavoriteItemServiceImp extends ServiceImpl<FavoriteItemMapper,Favor
                 .exists();
     }
 
-    // 用户的第一个收藏夹，没有就建一个"默认收藏夹"
     private Collection firstCollectionOf(Long userId) {
         Collection collection = collectionService.lambdaQuery()
                 .eq(Collection::getUserId, userId)

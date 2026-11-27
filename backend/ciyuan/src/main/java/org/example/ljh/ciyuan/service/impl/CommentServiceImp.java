@@ -43,7 +43,6 @@ public class CommentServiceImp extends ServiceImpl<CommentMapper, Comment> imple
                 .orderByDesc(Comment::getId)
                 .list();
 
-        //一次性把作者查出来，避免每条评论都要查一遍用户表
         Set<Long> userIds = list.stream().map(Comment::getUserId).collect(Collectors.toSet());
 
         Map<Long, User> userMap = userIds.isEmpty()

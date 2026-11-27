@@ -1,4 +1,3 @@
-/* 次元小窝 · 私信箱 */
 
 .mailbox{
 	display: grid;
@@ -433,7 +432,6 @@
 }
 
 @media (max-width: 760px){
-	/* 顶栏 52 + 内容间距 12 + 底部留白 70，剩下的整屏都交给私信箱，列表自己滚 */
 	.mailbox{
 		display: block;
 		height: calc(100vh - 134px);
@@ -444,7 +442,6 @@
 
 	.mb-list{ height: 100%; border-radius: var(--r-md); }
 
-	/* 单栏：列表与会话整屏互斥，和聊天 App 一致 */
 	.mailbox:not(.is-detail) .mb-view{ display: none; }
 	.mailbox.is-detail .mb-list{ display: none; }
 	.mailbox.is-detail .mb-view{ display: flex; height: 100%; border-radius: var(--r-md); }

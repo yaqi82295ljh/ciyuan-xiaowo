@@ -45,7 +45,7 @@
 			</header>
 
 			<div class="ad-body">
-				<!-- 系统统计 -->
+
 				<section v-if="view === 'dashboard'" class="view">
 					<div class="ad-stats">
 						<div class="ad-stat">
@@ -117,7 +117,6 @@
 					</div>
 				</section>
 
-				<!-- 其余模块：接口未上线，先保留规划说明 -->
 				<section v-for="v in planViews" v-else-if="view === v.name" :key="v.name" class="view">
 					<section class="ad-card">
 						<div class="ad-card-head">
@@ -135,7 +134,6 @@
 		</main>
 	</div>
 </template>
-
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';

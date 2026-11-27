@@ -2,9 +2,6 @@ package org.example.ljh.ciyuan.dto;
 
 import lombok.Data;
 
-/**
- * 图片列表查询入参。
- */
 @Data
 public class ImageQueryDTO {
 
@@ -16,9 +13,7 @@ public class ImageQueryDTO {
 
     private String keyword = "";
 
-    /** all / only / none */
     private String ai = "all";
 
-    /** new / like / fav */
     private String sort = "new";
 }

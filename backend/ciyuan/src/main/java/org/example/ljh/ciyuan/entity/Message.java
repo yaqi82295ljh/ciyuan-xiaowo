@@ -17,7 +17,7 @@ public class Message {
 
     private String content;
 
-    private Boolean isRead;  //是否已读
+    private Boolean isRead;
 
     private LocalDateTime createdAt;
 }

@@ -5,16 +5,15 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-/** comments 表 */
 @Data
 @TableName("`comments`")
 public class Comment {
 
     private Long id;
 
-    private Long imageId;  //属于哪张图
+    private Long imageId;
 
-    private Long userId;  //谁发的
+    private Long userId;
 
     private Long parentId;
 

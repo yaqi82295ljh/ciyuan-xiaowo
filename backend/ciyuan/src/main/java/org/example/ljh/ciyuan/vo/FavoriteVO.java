@@ -2,7 +2,6 @@ package org.example.ljh.ciyuan.vo;
 
 import lombok.Data;
 
-/** 收藏开关结果 */
 @Data
 public class FavoriteVO {
 

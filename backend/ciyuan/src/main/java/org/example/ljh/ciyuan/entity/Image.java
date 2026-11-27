@@ -6,7 +6,6 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** images 表 */
 @Data
 
 @TableName("`images`")

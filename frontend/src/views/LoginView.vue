@@ -1,6 +1,6 @@
 <template>
 	<main class="page">
-		<!-- 左：品牌区 -->
+
 		<section class="brand">
 			<router-link to="/" title="回到首页">
 				<img class="brand-logo" src="/resources/logo.png" alt="次元小窝"/>
@@ -18,7 +18,6 @@
 			</ul>
 		</section>
 
-		<!-- 右：表单区 -->
 		<section class="form-side">
 			<div class="card">
 				<router-link class="back-home" to="/">
@@ -131,7 +130,6 @@
 		</section>
 	</main>
 </template>
-
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -158,7 +156,6 @@ watch(isRegister, () => {
 	document.title = (isRegister.value ? '注册' : '登录') + ' · 次元小窝';
 }, { immediate: true });
 
-// 注册页带 ?registered=1 回来时提示一次
 if (route.query.registered === '1') {
 	alertMsg.value = '注册成功，用刚才的账号登录吧~';
 	alertOk.value = true;
@@ -183,7 +180,6 @@ async function submit() {
 		if (isRegister.value) {
 			await api.postForm('/register', data);
 			router.push({ path: '/login', query: { registered: '1' } });
-			// push 不刷新页面，提示在这里直接给出
 			alertMsg.value = '注册成功，用刚才的账号登录吧~';
 			alertOk.value = true;
 			password.value = '';
@@ -198,7 +194,6 @@ async function submit() {
 			? '连不上服务器，稍后再试试~'
 			: err.message || (isRegister.value ? '注册失败，请稍后再试。' : '账号或密码不正确，请重试。');
 	} finally {
-		// 至少转 400ms 的圈，避免闪一下看不清状态
 		const wait = Math.max(0, 400 - (Date.now() - startAt));
 		setTimeout(() => { submitting.value = false; }, wait);
 	}

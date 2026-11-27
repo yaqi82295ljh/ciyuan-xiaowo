@@ -15,7 +15,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
-/** 上传作品接口 */
 @RestController
 @RequestMapping("/imgUpload")
 public class ImageUploadContr {
@@ -28,7 +27,6 @@ public class ImageUploadContr {
         this.tagService = tagService;
     }
 
-    /** 上传一张作品 */
     @PostMapping
     public Result<?> addImage(
             @RequestParam(value = "file", required = false) MultipartFile file,
@@ -39,12 +37,10 @@ public class ImageUploadContr {
             @RequestParam(defaultValue = "0") int height,
             @RequestParam(defaultValue = "") String tags) throws IOException {
 
-        //校验有没有文件
         if (file == null || file.isEmpty()) {
             return Result.error("没有上传文件");
         }
 
-        //落盘
         String name = UploadUtils.save(file);
 
 
@@ -57,8 +53,6 @@ public class ImageUploadContr {
         image.setTitle(title.trim());
         image.setUrl(UploadUtils.urlOf(name));
         image.setIsAi(ai);
-        // 尺寸以图片真实像素为准。前端传来的值可能是 0，
-        // 而库里存 0 就意味着详情页没法按比例占位（图片加载完会把下面的内容顶下去）
         int[] realSize = ThumbUtils.sizeOf(name);
         image.setWidth(realSize != null ? realSize[0] : width);
         image.setHeight(realSize != null ? realSize[1] : height);
@@ -66,7 +60,6 @@ public class ImageUploadContr {
 
         imageService.save(image);
 
-        //写标签
         try {
             tagService.bindTags(image.getId(), image.getCategoryId(), tags);
         } catch (Exception e) {

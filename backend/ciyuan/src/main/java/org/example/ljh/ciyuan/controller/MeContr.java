@@ -20,7 +20,6 @@ public class MeContr {
         this.imageService = imageService;
     }
 
-    //当前用户
     @GetMapping
     public Result<?> me() {
         UserVO user = userService.getByIdSafe(StpUtil.getLoginIdAsLong());
@@ -31,14 +30,12 @@ public class MeContr {
         return Result.success(user);
     }
 
-    /** 退出登录 */
     @DeleteMapping
     public Result<?> logout() {
-        StpUtil.logout();  //让服务器端这份登录态作废
+        StpUtil.logout();
         return Result.success();
     }
 
-    /** 修改当前用户的资料（DTO 只有昵称/头像/暗色开关，改不了 role 之类） */
     @PostMapping
     public Result<?> updateUser(@RequestBody UserUpdateDTO dto) {
         UserVO user = userService.updateProfile(
@@ -50,7 +47,6 @@ public class MeContr {
         return Result.success(user);
     }
 
-    //我的上传
     @GetMapping("/myImg")
     public Result<?> myImg() {
         return Result.success(imageService.listMy(StpUtil.getLoginIdAsLong()));

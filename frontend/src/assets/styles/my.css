@@ -466,7 +466,6 @@ label.btn{ cursor: pointer; }
 		font-size: var(--fs-xs);
 	}
 
-	/* 数据行单独占一条，不加任何分隔线 */
 	.profile-stats{
 		margin-left: 0;
 		width: 100%;
@@ -478,7 +477,6 @@ label.btn{ cursor: pointer; }
 	.stat{ align-items: center; padding: 0; }
 	.stat b{ font-size: var(--fs-lg); }
 
-	/* 四个 tab 平分一行，图标在窄屏是噪音 */
 	.tabs{
 		flex-wrap: nowrap;
 		gap: 0;
@@ -495,7 +493,6 @@ label.btn{ cursor: pointer; }
 		font-size: var(--fs-sm);
 		border-radius: 0;
 	}
-	/* 图标是 v-html 注入的，scoped 选择器碰不到其中的 svg，只能藏外壳 */
 	.tab > span:first-child{ display: none; }
 	.tab:hover{ background-color: transparent; }
 	.tab.is-active{ background-color: transparent; color: var(--blue-700); }

@@ -11,7 +11,7 @@ public class Collection {
 
     private Long id;
 
-    private Long userId;  //收藏夹属于谁
+    private Long userId;
 
     private String name;
 

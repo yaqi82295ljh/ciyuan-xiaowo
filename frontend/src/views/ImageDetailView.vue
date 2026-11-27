@@ -24,7 +24,7 @@
 			</nav>
 
 			<article class="dt">
-				<!-- 左：大图 -->
+				
 				<section class="dt-stage">
 					<div class="dt-frame" :style="frameStyle">
 						<img class="dt-img" :src="image.url || image.thumbUrl" :alt="image.title" @load="imgLoaded = true"/>
@@ -33,8 +33,7 @@
 					</div>
 
 					<div class="dt-pager">
-						<!-- 到头了就没有目标路由，必须渲染成不可点的 span；
-						     给 router-link 传空字符串会解析成"当前页"，看起来禁用其实还能点 -->
+						
 						<router-link v-if="prevId" class="dt-pager-btn" :to="'/image/' + prevId">← 上一张</router-link>
 						<span v-else class="dt-pager-btn is-off" aria-disabled="true">← 上一张</span>
 
@@ -100,7 +99,7 @@
 							原图
 						</button>
 
-						<!-- 只有作者本人能看到删除入口 -->
+						
 						<button v-if="isOwner" class="dt-btn dt-btn--danger" type="button"
 							:disabled="acting" @click="removeImage">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -121,7 +120,7 @@
 				</aside>
 			</article>
 
-			<!-- 评论区 -->
+			
 			<section class="dt-comments" aria-label="评论">
 				<div class="dt-sec-head">
 					<h2 class="dt-sec-title">评论</h2>
@@ -191,10 +190,10 @@
 			</p>
 		</main>
 
-		<!-- 空态不占位：.dt-toast 自带白底+边框+圆角，没有文字时会露成一个小白胶囊 -->
+		
 		<div v-if="toastText" class="dt-toast"><span>{{ toastText }}</span></div>
 
-		<!-- 删除确认：用站点自己的弹窗，不用浏览器自带的 confirm -->
+		
 		<div v-if="confirmOpen" class="dt-modal" @click.self="confirmOpen = false">
 			<div class="dt-modal-box" role="dialog" aria-modal="true" aria-labelledby="dt-modal-title">
 				<h3 id="dt-modal-title" class="dt-modal-title">删除这张图片？</h3>
@@ -240,11 +239,6 @@ let toastTimer = null;
 
 const image = computed(() => detail.value?.image || {});
 
-/**
- * 大图还没下载完时，先按接口给的宽高比把位置占住。
- * 否则图片一加载完就把下面的评论区整个顶下去，CLS 会很难看（实测 0.08，接近需改进线）。
- * 宽高缺失（上传时没传 size）就返回 null，退回原来的自动高度。
- */
 const frameStyle = computed(() => {
 	const w = Number(image.value.width) || 0;
 	const h = Number(image.value.height) || 0;
@@ -278,7 +272,6 @@ const nextId = computed(() => {
 const liked = computed(() => !!detail.value?.liked);
 const faved = computed(() => !!detail.value?.faved);
 
-/** 是不是当前登录用户上传的这张图 —— 决定删不删按钮给他看 */
 const isOwner = computed(() => {
 	const uid = auth.user && auth.user.id;
 	const owner = image.value.userId;
@@ -372,7 +365,6 @@ async function sendComment() {
 	} catch (err) { notLoginTip(err); }
 }
 
-// 原图下载：走 blob 拿一下再触发下载，避免直接点链接被代理缓存成预览
 async function download() {
 	const url = image.value.url || image.value.thumbUrl;
 	const ext = (url.split('.').pop() || 'jpg').toLowerCase();
@@ -394,19 +386,16 @@ async function download() {
 	}
 }
 
-// 点「删除」：先弹自己的确认框（浏览器原生 confirm 太丑，也不符合站点风格）
 function removeImage() {
 	if (acting.value) return;
 	confirmOpen.value = true;
 }
 
-// 确认之后才真正删
 async function doDelete() {
 	if (acting.value) return;
 	acting.value = true;
 	try {
 		const ok = await api.del('/img/' + imageId.value);
-		// 后端删不掉时现在也回 success(false)，这里得自己看一眼再决定
 		if (ok === false) {
 			confirmOpen.value = false;
 			toast('删除失败：这张图可能不是你上传的');
@@ -423,9 +412,7 @@ async function doDelete() {
 	}
 }
 
-// ← → 翻页
 function onKeydown(e) {
-	// 弹窗开着的时候，键盘只响应 Esc，别让 ← → 把底下的页面翻走了
 	if (confirmOpen.value) {
 		if (e.key === 'Escape') confirmOpen.value = false;
 		return;
@@ -445,7 +432,6 @@ onBeforeUnmount(() => {
 	window.removeEventListener('keydown', onKeydown);
 });
 
-// 上一张 / 下一张是同一组件换参数，watch 参数重新加载
 watch(() => route.params.id, () => {
 	if (route.params.id) loadDetail();
 });
