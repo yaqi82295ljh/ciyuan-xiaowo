@@ -174,12 +174,11 @@
 					<h2 class="dt-sec-title">同分区推荐</h2>
 					<router-link class="dt-sec-more" :to="catPath">查看更多 →</router-link>
 				</div>
-				<div v-if="related.length" class="dt-rgrid">
-					<router-link v-for="it in related" :key="it.id" class="dt-rcard" :to="'/image/' + it.id">
-						<img class="dt-rthumb" :src="it.thumbUrl || it.url" :alt="it.title" loading="lazy"/>
-						<p class="dt-rtitle">{{ it.title }}</p>
-					</router-link>
-				</div>
+				<WaterfallGrid
+					v-if="relatedWorks.length"
+					:items="relatedWorks"
+					empty-text="这个分区还只有这一张 ~"
+				/>
 				<p v-else class="dt-empty">这个分区还只有这一张 ~</p>
 			</section>
 		</main>
@@ -215,8 +214,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api, ApiError } from '@/utils/api';
-import { catName, fmtTime } from '@/utils/format';
+import { catName, fmtTime, toWork } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';
+import WaterfallGrid from '@/components/WaterfallGrid.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -260,6 +260,7 @@ const related = computed(() => {
 		.filter((it) => it.categoryId === image.value.categoryId && it.id !== image.value.id)
 		.slice(0, 6);
 });
+const relatedWorks = computed(() => related.value.map(toWork));
 const prevId = computed(() => {
 	const idx = allImages.value.findIndex((it) => it.id === image.value.id);
 	return idx > 0 ? allImages.value[idx - 1].id : null;

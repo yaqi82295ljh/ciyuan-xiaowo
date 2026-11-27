@@ -497,48 +497,6 @@ a{ color: inherit; }
 .dt-empty p{ margin: 0; font-size: var(--fs-base); }
 .dt-empty[hidden]{ display: none; }
 
-.dt-rgrid{
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-	gap: var(--sp-3);
-}
-
-.dt-rcard{
-	display: block;
-	text-decoration: none;
-	color: inherit;
-	border-radius: var(--r-md);
-	overflow: hidden;
-	background: var(--paper);
-	border: 1px solid var(--line);
-	box-shadow: var(--sh-3);
-	transition: border-color var(--dur-fast) var(--ease),
-		box-shadow var(--dur-fast) var(--ease);
-}
-.dt-rcard:hover{
-	border-color: var(--line-blue);
-	box-shadow: var(--sh-2);
-}
-
-.dt-rthumb{
-	display: block;
-	width: 100%;
-	aspect-ratio: 3 / 4;
-	object-fit: cover;
-	background: var(--blue-50);
-	display: block;
-}
-.dt-rtitle{
-	display: block;
-	margin: 0;
-	padding: 7px 9px;
-	font-size: var(--fs-sm);
-	color: var(--ink-700);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
 .dt-toast{
 	position: fixed;
 	left: 50%;
@@ -700,21 +658,6 @@ a{ color: inherit; }
 	}
 	.dt-comments{ border-bottom: 1px solid var(--line); }
 	.dt-cinput{ min-height: 68px; }
-
-	.dt-rgrid{
-		display: flex;
-		gap: 10px;
-		overflow-x: auto;
-		overscroll-behavior-x: contain;
-		scroll-snap-type: x mandatory;
-		scrollbar-width: none;
-		margin: 0 calc(var(--sp-4) * -1);
-		padding: 0 var(--sp-4) 4px;
-	}
-	.dt-rgrid::-webkit-scrollbar{ display: none; }
-	.dt-rcard{ flex: 0 0 120px; scroll-snap-align: start; }
-	.dt-rthumb{ aspect-ratio: 3 / 4; }
-	.dt-rtitle{ padding: 6px 8px; font-size: var(--fs-xs); }
 
 	.dt-toast{ bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
 
