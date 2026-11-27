@@ -23,7 +23,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
                     SaRouter.match("/**")
                             .notMatch(SaHttpMethod.OPTIONS)
                             .notMatch("/img/**")
-                            .notMatch("/login", "/register", "/tag")
+                            .notMatch("/login", "/register", "/tag", "/health")
                             .check(r -> StpUtil.checkLogin());
 
                 }))
@@ -33,6 +33,7 @@ public class SaTokenConfig implements WebMvcConfigurer {
                         "/login",
                         "/register",
                         "/tag",
+                        "/health",
                         "/uploads/**",
                         "/error"
                 );
