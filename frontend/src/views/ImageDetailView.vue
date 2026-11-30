@@ -26,7 +26,7 @@
 			<article class="dt">
 				
 				<section class="dt-stage">
-					<div class="dt-frame">
+					<div class="dt-frame" :style="frameStyle">
 						<img class="dt-img" :src="image.url || image.thumbUrl" :alt="image.title" @load="imgLoaded = true"/>
 						<div v-if="!imgLoaded && !imgError" class="dt-loading">加载中…</div>
 						<div v-if="imgError" class="dt-loading">图片加载失败</div>
@@ -239,6 +239,12 @@ let toastTimer = null;
 
 const image = computed(() => detail.value?.image || {});
 
+const frameStyle = computed(() => {
+	const w = Number(image.value.width) || 0;
+	const h = Number(image.value.height) || 0;
+	if (w <= 0 || h <= 0) return null;
+	return { aspectRatio: w + ' / ' + h };
+});
 const authorName = computed(() =>
 	(detail.value?.author && (detail.value.author.nickname || detail.value.author.username)) ||
 	'用户' + (image.value.userId || '?')
